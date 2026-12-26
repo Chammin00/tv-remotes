@@ -1,0 +1,16 @@
+{
+  "name": "TV Remotes",
+  "short_name": "TV Remotes",
+  "description": "1-click TV remotes for LG webOS and Fire TV / Android TV",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111214",
+  "theme_color": "#111214",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

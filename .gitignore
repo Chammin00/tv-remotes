@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Machine-local TV registry, pairing keys, and user snippets
+data/*.json
+data/*.tmp
+
+# Android build artifacts & local SDK config
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Secrets, Logs & Temporary
+.env
+.env.*
+*.log
+*.tmp
+
+# Editor & OS Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini

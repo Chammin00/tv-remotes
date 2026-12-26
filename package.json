@@ -1,0 +1,9 @@
+{
+  "name": "tv-remotes",
+  "version": "1.0.0",
+  "description": "Zero-dependency multi-TV remote control web app for Fire TV / Android TV (ADB) and LG webOS with 1-click app launchers.",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js"
+  }
+}
