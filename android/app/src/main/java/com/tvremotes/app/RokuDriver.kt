@@ -38,7 +38,17 @@ class RokuDriver {
         "HDMI_1" to "InputHDMI1",
         "HDMI_2" to "InputHDMI2",
         "HDMI_3" to "InputHDMI3",
-        "HDMI_4" to "InputHDMI4"
+        "HDMI_4" to "InputHDMI4",
+        "num_0" to "Lit_0",
+        "num_1" to "Lit_1",
+        "num_2" to "Lit_2",
+        "num_3" to "Lit_3",
+        "num_4" to "Lit_4",
+        "num_5" to "Lit_5",
+        "num_6" to "Lit_6",
+        "num_7" to "Lit_7",
+        "num_8" to "Lit_8",
+        "num_9" to "Lit_9"
     )
 
     private val defaultIds = mapOf(

@@ -45,11 +45,12 @@ data class TvDevice(
                 }
             }
             val rawType = obj.optString("type")
-            val type = if (rawType in listOf("webos", "adb", "roku", "samsung")) rawType else "adb"
+            val type = if (rawType in listOf("webos", "adb", "roku", "samsung", "bravia")) rawType else "adb"
             val defaultPort = when (type) {
                 "webos" -> 3001
                 "roku" -> 8060
                 "samsung" -> 8002
+                "bravia" -> 80
                 else -> 5555
             }
             return TvDevice(
@@ -85,9 +86,21 @@ class DeviceStore(context: Context) {
             id = "lg-tv-2",
             name = "LG TV 2 (192.168.1.207)",
             type = "webos",
+            location = "Home",
             ip = "192.168.1.207",
             port = 3001,
             mac = "B0:37:95:0F:B0:10",
+            demoMode = false
+        ),
+        TvDevice(
+            id = "sony-bravia",
+            name = "Sony Bravia (192.168.1.84)",
+            type = "bravia",
+            location = "Home",
+            ip = "192.168.1.84",
+            port = 80,
+            mac = "E8:9E:B4:49:B2:97",
+            clientKey = "0000",
             demoMode = false
         ),
         TvDevice(
@@ -134,7 +147,7 @@ class DeviceStore(context: Context) {
     fun createDeviceWithDedup(input: JSONObject): JSONObject {
         val list = loadDevices().toMutableList()
         val rawType = input.optString("type")
-        val type = if (rawType in listOf("webos", "adb", "roku", "samsung")) rawType else "adb"
+        val type = if (rawType in listOf("webos", "adb", "roku", "samsung", "bravia")) rawType else "adb"
         val ip = input.optString("ip", "").trim()
         val mac = WakeOnLan.normalizeMac(input.optString("mac", ""))
         val location = input.optString("location", "Home").trim().ifEmpty { "Home" }
@@ -142,6 +155,7 @@ class DeviceStore(context: Context) {
             "webos" -> 3001
             "roku" -> 8060
             "samsung" -> 8002
+            "bravia" -> 80
             else -> 5555
         }
         val port = input.optInt("port", defaultPort).let { if (it > 0) it else defaultPort }
@@ -224,6 +238,7 @@ class DeviceStore(context: Context) {
             "adb" -> "adb"
             "roku" -> "roku"
             "samsung" -> "samsung"
+            "bravia" -> "bravia"
             else -> cur.type
         }
         val nextIp = if (patch.has("ip")) patch.optString("ip", "").trim() else cur.ip
@@ -231,6 +246,7 @@ class DeviceStore(context: Context) {
             "webos" -> 3001
             "roku" -> 8060
             "samsung" -> 8002
+            "bravia" -> 80
             else -> 5555
         }
         val nextPort = if (patch.has("port")) {
@@ -303,7 +319,7 @@ class DeviceStore(context: Context) {
         for (i in 0 until items.length()) {
             val item = items.optJSONObject(i) ?: continue
             val rawType = item.optString("type")
-            val type = if (rawType in listOf("webos", "adb", "roku", "samsung")) rawType else "adb"
+            val type = if (rawType in listOf("webos", "adb", "roku", "samsung", "bravia")) rawType else "adb"
             val ip = item.optString("ip", "").trim()
             if (ip.isEmpty()) continue
             val mac = WakeOnLan.normalizeMac(item.optString("mac", ""))
@@ -312,6 +328,7 @@ class DeviceStore(context: Context) {
                 "webos" -> 3001
                 "roku" -> 8060
                 "samsung" -> 8002
+                "bravia" -> 80
                 else -> 5555
             }
             val port = item.optInt("port", defaultPort).let { if (it > 0) it else defaultPort }

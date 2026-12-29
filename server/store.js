@@ -36,13 +36,14 @@ const DEFAULT_DEVICES = [
 ];
 
 function normType(type) {
-  return ['webos', 'adb', 'roku', 'samsung'].includes(type) ? type : 'adb';
+  return ['webos', 'adb', 'roku', 'samsung', 'bravia'].includes(type) ? type : 'adb';
 }
 
 function defaultPortFor(type) {
   if (type === 'webos') return 3001;
   if (type === 'roku') return 8060;
   if (type === 'samsung') return 8002;
+  if (type === 'bravia') return 80;
   return 5555;
 }
 

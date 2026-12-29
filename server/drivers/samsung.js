@@ -26,7 +26,17 @@ const KEY_MAP = {
   HDMI_1: 'KEY_HDMI1',
   HDMI_2: 'KEY_HDMI2',
   HDMI_3: 'KEY_HDMI3',
-  HDMI_4: 'KEY_HDMI4'
+  HDMI_4: 'KEY_HDMI4',
+  num_0: 'KEY_0',
+  num_1: 'KEY_1',
+  num_2: 'KEY_2',
+  num_3: 'KEY_3',
+  num_4: 'KEY_4',
+  num_5: 'KEY_5',
+  num_6: 'KEY_6',
+  num_7: 'KEY_7',
+  num_8: 'KEY_8',
+  num_9: 'KEY_9'
 };
 
 const SAMSUNG_APP_IDS = {

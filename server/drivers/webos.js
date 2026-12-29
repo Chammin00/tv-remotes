@@ -86,7 +86,17 @@ const POINTER_BUTTONS = {
   fast_forward: 'FASTFORWARD',
   vol_up: 'VOLUMEUP',
   vol_down: 'VOLUMEDOWN',
-  mute: 'MUTE'
+  mute: 'MUTE',
+  num_0: '0',
+  num_1: '1',
+  num_2: '2',
+  num_3: '3',
+  num_4: '4',
+  num_5: '5',
+  num_6: '6',
+  num_7: '7',
+  num_8: '8',
+  num_9: '9'
 };
 
 class WebOSSession {

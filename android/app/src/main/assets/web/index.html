@@ -85,7 +85,11 @@
       <!-- VIEW 2: Apple Control Center Touchpad + Minimalist Remote -->
       <section class="view view-remote" id="view-remote" aria-label="Remote Controls">
         <div class="pad-surface" id="pad-surface">
-          <button type="button" class="pad-mode-toggle" id="btn-pad-mode" aria-label="Switch between Touchpad and D-Pad">D-Pad</button>
+          <div class="pad-mode-bar" role="tablist" aria-label="Navigation mode">
+            <button type="button" role="tab" class="pad-mode-btn active" data-pad-mode="touchpad" aria-selected="true">Pad</button>
+            <button type="button" role="tab" class="pad-mode-btn" data-pad-mode="dpad" aria-selected="false">D-Pad</button>
+            <button type="button" role="tab" class="pad-mode-btn" data-pad-mode="numpad" aria-selected="false">123</button>
+          </div>
 
           <!-- Touchpad Mode -->
           <div class="touchpad-zone" id="touchpad-zone" role="application" aria-label="Touchpad. Drag to move cursor or swipe to navigate, tap to click.">
@@ -108,6 +112,22 @@
             <button type="button" class="dpad-btn dpad-down" data-action="down" aria-label="Down">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
+          </div>
+
+          <!-- Number Pad Mode (0-9) -->
+          <div class="numpad-zone" id="numpad-zone" hidden role="group" aria-label="Number Pad">
+            <button type="button" class="num-key tabular" data-action="num_1">1</button>
+            <button type="button" class="num-key tabular" data-action="num_2">2</button>
+            <button type="button" class="num-key tabular" data-action="num_3">3</button>
+            <button type="button" class="num-key tabular" data-action="num_4">4</button>
+            <button type="button" class="num-key tabular" data-action="num_5">5</button>
+            <button type="button" class="num-key tabular" data-action="num_6">6</button>
+            <button type="button" class="num-key tabular" data-action="num_7">7</button>
+            <button type="button" class="num-key tabular" data-action="num_8">8</button>
+            <button type="button" class="num-key tabular" data-action="num_9">9</button>
+            <button type="button" class="num-key num-key-sub" data-action="back">Back</button>
+            <button type="button" class="num-key tabular" data-action="num_0">0</button>
+            <button type="button" class="num-key num-key-ok" data-action="ok">OK</button>
           </div>
         </div>
 
@@ -299,6 +319,7 @@
             <label for="dev-type" class="field-label">TV Platform</label>
             <select id="dev-type">
               <option value="webos">LG Smart TV (webOS)</option>
+              <option value="bravia">Sony Bravia (IP Control)</option>
               <option value="adb">Fire TV / Android TV / Google TV (ADB)</option>
               <option value="roku">Roku TV / Streaming Stick (ECP)</option>
               <option value="samsung">Samsung Smart TV (Tizen)</option>
@@ -318,6 +339,11 @@
           <div class="field field-full">
             <label for="dev-mac" class="field-label">TV MAC Address (for Wake-on-LAN Power On)</label>
             <input type="text" id="dev-mac" class="tabular" placeholder="Auto-filled on scan or AA:BB:CC:DD:EE:FF">
+          </div>
+
+          <div class="field field-full" id="psk-field" hidden>
+            <label for="dev-psk" class="field-label">Sony Bravia Pre-Shared Key (PSK)</label>
+            <input type="text" id="dev-psk" class="tabular" placeholder="0000">
           </div>
         </div>
 

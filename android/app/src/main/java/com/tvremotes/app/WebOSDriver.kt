@@ -124,7 +124,17 @@ private class WebOSSession(
         "fast_forward" to "FASTFORWARD",
         "vol_up" to "VOLUMEUP",
         "vol_down" to "VOLUMEDOWN",
-        "mute" to "MUTE"
+        "mute" to "MUTE",
+        "num_0" to "0",
+        "num_1" to "1",
+        "num_2" to "2",
+        "num_3" to "3",
+        "num_4" to "4",
+        "num_5" to "5",
+        "num_6" to "6",
+        "num_7" to "7",
+        "num_8" to "8",
+        "num_9" to "9"
     )
 
     fun updateMeta(device: TvDevice, cb: (String) -> Unit) {

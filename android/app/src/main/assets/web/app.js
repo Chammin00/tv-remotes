@@ -54,10 +54,10 @@ const els = {
   stage: document.getElementById('stage'),
   feedbackBar: document.getElementById('feedback-bar'),
   appsGrid: document.getElementById('apps-grid'),
-  btnPadMode: document.getElementById('btn-pad-mode'),
   touchpadZone: document.getElementById('touchpad-zone'),
   touchpadHint: document.getElementById('touchpad-hint'),
   dpadZone: document.getElementById('dpad-zone'),
+  numpadZone: document.getElementById('numpad-zone'),
   chipsGrid: document.getElementById('chips-grid'),
   btnPasteClipboard: document.getElementById('btn-paste-clipboard'),
   btnToggleAddChip: document.getElementById('btn-toggle-add-chip'),
@@ -101,6 +101,8 @@ const els = {
   devIp: document.getElementById('dev-ip'),
   devPort: document.getElementById('dev-port'),
   devMac: document.getElementById('dev-mac'),
+  pskField: document.getElementById('psk-field'),
+  devPsk: document.getElementById('dev-psk'),
   devDemo: document.getElementById('dev-demo'),
   setupTip: document.getElementById('setup-tip'),
   overridesList: document.getElementById('overrides-list'),
@@ -166,6 +168,7 @@ function renderHeader() {
 
 function protoLabel(type) {
   if (type === 'webos') return 'LG webOS';
+  if (type === 'bravia') return 'Sony Bravia';
   if (type === 'roku') return 'Roku';
   if (type === 'samsung') return 'Samsung';
   return 'Fire TV / ADB';
@@ -173,6 +176,7 @@ function protoLabel(type) {
 
 function defaultPortForType(type) {
   if (type === 'webos') return 3001;
+  if (type === 'bravia') return 80;
   if (type === 'roku') return 8060;
   if (type === 'samsung') return 8002;
   return 5555;
@@ -222,6 +226,7 @@ function renderTvList() {
         localStorage.setItem('tv-remotes:active', dev.id);
         api('/api/active', 'PUT', { deviceId: dev.id }).catch(() => {});
         renderAll();
+        syncDefaultPadForDevice();
         els.pickerModal.close();
         setFeedback(`Switched to ${dev.name}`, 'ok');
         prewarmActiveDevice();
@@ -446,10 +451,13 @@ function handlePadEnd(e) {
     if (dev && dev.type === 'webos') sendPointer('click');
     else sendKey('ok');
   } else if (dev && dev.type !== 'webos') {
-    if (Math.abs(totalX) > Math.abs(totalY)) {
-      sendKey(totalX > 0 ? 'right' : 'left');
-    } else {
-      sendKey(totalY > 0 ? 'down' : 'up');
+    const dist = Math.hypot(totalX, totalY);
+    if (dist >= 24) {
+      if (Math.abs(totalX) > Math.abs(totalY)) {
+        sendKey(totalX > 0 ? 'right' : 'left');
+      } else {
+        sendKey(totalY > 0 ? 'down' : 'up');
+      }
     }
   }
 
@@ -460,13 +468,30 @@ function handlePadEnd(e) {
 els.touchpadZone.addEventListener('pointerup', handlePadEnd);
 els.touchpadZone.addEventListener('pointercancel', handlePadEnd);
 
-els.btnPadMode.addEventListener('click', () => {
-  state.padMode = state.padMode === 'touchpad' ? 'dpad' : 'touchpad';
-  const isDpad = state.padMode === 'dpad';
-  els.touchpadZone.hidden = isDpad;
-  els.dpadZone.hidden = !isDpad;
-  els.btnPadMode.textContent = isDpad ? 'Pad' : 'D-Pad';
+function setPadMode(mode) {
+  state.padMode = mode;
+  els.touchpadZone.hidden = mode !== 'touchpad';
+  els.dpadZone.hidden = mode !== 'dpad';
+  els.numpadZone.hidden = mode !== 'numpad';
+  document.querySelectorAll('.pad-mode-btn').forEach((btn) => {
+    const active = btn.dataset.padMode === mode;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
+}
+
+document.querySelectorAll('.pad-mode-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    buzz();
+    setPadMode(btn.dataset.padMode);
+  });
 });
+
+function syncDefaultPadForDevice() {
+  const dev = getActiveDevice();
+  if (!dev || state.padMode === 'numpad') return;
+  setPadMode(dev.type === 'webos' ? 'touchpad' : 'dpad');
+}
 
 // Wire all static remote buttons (with press-and-hold auto-repeat for Vol, CH & D-Pad)
 const REPEAT_ACTIONS = new Set(['vol_up', 'vol_down', 'ch_up', 'ch_down', 'up', 'down', 'left', 'right']);
@@ -744,9 +769,13 @@ els.keyboardForm.addEventListener('submit', async (e) => {
 
 // Settings & LAN Scan modals
 function updateSetupTip(type) {
+  els.pskField.hidden = type !== 'bravia';
   if (type === 'webos') {
     els.setupTip.innerHTML =
       '<strong>LG webOS:</strong> Enable <em>LG Connect Apps</em> and <em>Mobile TV On (Turn on via Wi-Fi)</em> in LG TV Settings so Wake-on-LAN and pairing both work.';
+  } else if (type === 'bravia') {
+    els.setupTip.innerHTML =
+      '<strong>Sony Bravia:</strong> On your Sony TV go to <em>Settings &gt; Network &gt; Home network &gt; IP control &gt; Authentication</em> = <em>Normal and Pre-Shared Key</em>, set Pre-Shared Key (e.g. <code>0000</code>), and enter the same PSK above.';
   } else if (type === 'roku') {
     els.setupTip.innerHTML =
       '<strong>Roku TV / Stick:</strong> No pairing required! Just make sure <em>Settings &gt; System &gt; Advanced system settings &gt; Control by mobile apps</em> is set to Enabled (default).';
@@ -770,6 +799,7 @@ function openDeviceModal(mode) {
   els.devIp.value = dev ? dev.ip : '';
   els.devPort.value = dev ? dev.port : 3001;
   els.devMac.value = dev ? dev.mac || '' : '';
+  els.devPsk.value = dev ? dev.clientKey || '0000' : '0000';
   els.devDemo.checked = dev ? Boolean(dev.demoMode) : false;
   els.btnDeleteTv.hidden = mode === 'add' || state.devices.length <= 1;
   els.installedAppsBox.hidden = true;
@@ -943,7 +973,7 @@ els.btnAddAllScan.addEventListener('click', async () => {
 
 els.devType.addEventListener('change', () => {
   const type = els.devType.value;
-  if (!els.devPort.value || ['3001', '5555', '8060', '8002'].includes(els.devPort.value)) {
+  if (!els.devPort.value || ['3001', '5555', '8060', '8002', '80'].includes(els.devPort.value)) {
     els.devPort.value = defaultPortForType(type);
   }
   updateSetupTip(type);
@@ -1030,6 +1060,9 @@ els.deviceForm.addEventListener('submit', async (e) => {
     demoMode: els.devDemo.checked,
     appOverrides: overrides
   };
+  if (els.devType.value === 'bravia') {
+    payload.clientKey = els.devPsk.value.trim() || '0000';
+  }
 
   try {
     if (state.modalMode === 'add') {
@@ -1090,7 +1123,17 @@ document.addEventListener('keydown', (e) => {
     '-': 'vol_down',
     m: 'mute',
     M: 'mute',
-    ' ': 'play_pause'
+    ' ': 'play_pause',
+    '0': 'num_0',
+    '1': 'num_1',
+    '2': 'num_2',
+    '3': 'num_3',
+    '4': 'num_4',
+    '5': 'num_5',
+    '6': 'num_6',
+    '7': 'num_7',
+    '8': 'num_8',
+    '9': 'num_9'
   };
 
   const action = map[e.key];
@@ -1115,6 +1158,7 @@ async function init() {
     state.activeDeviceId = exists ? savedId : state.devices[0]?.id || null;
 
     renderAll();
+    syncDefaultPadForDevice();
     if (state.activeDeviceId) {
       api('/api/active', 'PUT', { deviceId: state.activeDeviceId }).catch(() => {});
     }

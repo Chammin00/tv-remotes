@@ -33,6 +33,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webOSDriver: WebOSDriver
     private lateinit var rokuDriver: RokuDriver
     private lateinit var samsungDriver: SamsungDriver
+    private lateinit var braviaDriver: BraviaDriver
 
     private val voiceLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -56,6 +57,7 @@ class MainActivity : AppCompatActivity() {
         webOSDriver = WebOSDriver()
         rokuDriver = RokuDriver()
         samsungDriver = SamsungDriver()
+        braviaDriver = BraviaDriver()
 
         webView = WebView(this).apply {
             setBackgroundColor(Color.parseColor("#111214"))
@@ -257,6 +259,7 @@ class MainActivity : AppCompatActivity() {
                         "webos" -> webOSDriver.sendKey(d, "power", cb)
                         "roku" -> rokuDriver.sendKey(d, "power")
                         "samsung" -> samsungDriver.sendKey(d, "power", cb)
+                        "bravia" -> braviaDriver.sendKey(d, "power")
                         else -> adbDriver.sendKey(d, "power")
                     }
                 }
@@ -328,6 +331,7 @@ class MainActivity : AppCompatActivity() {
                 "webos" -> webOSDriver.connect(device, saveClientKey)
                 "roku" -> rokuDriver.connect(device)
                 "samsung" -> samsungDriver.connect(device, saveClientKey)
+                "bravia" -> braviaDriver.connect(device)
                 else -> adbDriver.connect(device)
             }
         }
@@ -341,6 +345,10 @@ class MainActivity : AppCompatActivity() {
             }
             if (device.type == "adb") {
                 return adbDriver.sendKey(device, "power")
+            }
+            if (device.type == "bravia") {
+                val res = runCatching { braviaDriver.wake(device) }.getOrNull()
+                if (res != null) return res
             }
             var mac = device.mac
             if (mac.isBlank()) {
@@ -360,12 +368,15 @@ class MainActivity : AppCompatActivity() {
                     .put("demo", true)
                     .put("message", if (kind == "click") "[Demo] ${device.name}: Tap / Click" else "[Demo] ${device.name}: Pointer")
             }
-            return if (device.type == "webos") {
-                webOSDriver.sendPointer(device, kind, dx, dy, saveClientKey)
-            } else if (kind == "click") {
-                adbDriver.sendKey(device, "ok")
-            } else {
-                JSONObject().put("ok", true)
+            return when {
+                device.type == "webos" -> webOSDriver.sendPointer(device, kind, dx, dy, saveClientKey)
+                kind == "click" -> when (device.type) {
+                    "bravia" -> braviaDriver.sendKey(device, "ok")
+                    "roku" -> rokuDriver.sendKey(device, "ok")
+                    "samsung" -> samsungDriver.sendKey(device, "ok", saveClientKey)
+                    else -> adbDriver.sendKey(device, "ok")
+                }
+                else -> JSONObject().put("ok", true)
             }
         }
 
@@ -382,6 +393,7 @@ class MainActivity : AppCompatActivity() {
                 "webos" -> webOSDriver.sendKey(device, action, saveClientKey)
                 "roku" -> rokuDriver.sendKey(device, action)
                 "samsung" -> samsungDriver.sendKey(device, action, saveClientKey)
+                "bravia" -> braviaDriver.sendKey(device, action)
                 else -> adbDriver.sendKey(device, action)
             }
         }
@@ -434,6 +446,9 @@ class MainActivity : AppCompatActivity() {
             if (device.type == "samsung") {
                 return samsungDriver.launchApp(device, appDef, overrideTarget, saveClientKey)
             }
+            if (device.type == "bravia") {
+                return braviaDriver.launchApp(device, appDef, overrideTarget)
+            }
             return adbDriver.launchApp(device, appDef, overrideTarget)
         }
 
@@ -450,6 +465,7 @@ class MainActivity : AppCompatActivity() {
                 "webos" -> webOSDriver.sendText(device, text, submit, saveClientKey)
                 "roku" -> rokuDriver.sendText(device, text, submit)
                 "samsung" -> samsungDriver.sendText(device, text, submit, saveClientKey)
+                "bravia" -> braviaDriver.sendText(device, text, submit)
                 else -> adbDriver.sendText(device, text, submit)
             }
         }
@@ -469,6 +485,7 @@ class MainActivity : AppCompatActivity() {
                 "webos" -> webOSDriver.listApps(device, saveClientKey, true)
                 "roku" -> rokuDriver.listApps(device)
                 "samsung" -> AppCatalog.toJsonArray()
+                "bravia" -> braviaDriver.listApps(device)
                 else -> adbDriver.listAppsJson(device)
             }
             return JSONObject().put("apps", apps)

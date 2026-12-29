@@ -40,7 +40,17 @@ class AdbDriver(context: Context) {
         "HDMI_1" to "KEYCODE_TV_INPUT_HDMI_1",
         "HDMI_2" to "KEYCODE_TV_INPUT_HDMI_2",
         "HDMI_3" to "KEYCODE_TV_INPUT_HDMI_3",
-        "HDMI_4" to "KEYCODE_TV_INPUT_HDMI_4"
+        "HDMI_4" to "KEYCODE_TV_INPUT_HDMI_4",
+        "num_0" to "KEYCODE_0",
+        "num_1" to "KEYCODE_1",
+        "num_2" to "KEYCODE_2",
+        "num_3" to "KEYCODE_3",
+        "num_4" to "KEYCODE_4",
+        "num_5" to "KEYCODE_5",
+        "num_6" to "KEYCODE_6",
+        "num_7" to "KEYCODE_7",
+        "num_8" to "KEYCODE_8",
+        "num_9" to "KEYCODE_9"
     )
 
     @Synchronized

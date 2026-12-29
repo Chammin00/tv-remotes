@@ -45,6 +45,14 @@ import {
   sendSamsungText,
   launchSamsungApp
 } from './drivers/samsung.js';
+import {
+  connectBravia,
+  wakeBravia,
+  sendBraviaKey,
+  sendBraviaText,
+  launchBraviaApp,
+  listBraviaApps
+} from './drivers/bravia.js';
 import { discoverDevices } from './discovery.js';
 import { lookupMacForIp, sendWakeOnLan } from './wol.js';
 
@@ -199,6 +207,7 @@ async function handleApi(req, res, pathname) {
         if (d.type === 'webos') return sendWebOSKey(d, 'power', cb);
         if (d.type === 'roku') return sendRokuKey(d, 'power');
         if (d.type === 'samsung') return sendSamsungKey(d, 'power', cb);
+        if (d.type === 'bravia') return sendBraviaKey(d, 'power');
         return sendAdbKey(d, 'power');
       })
     );
@@ -270,7 +279,9 @@ async function handleApi(req, res, pathname) {
           ? await connectRoku(device)
           : device.type === 'samsung'
             ? await connectSamsung(device, saveClientKey)
-            : await connectAdb(device);
+            : device.type === 'bravia'
+              ? await connectBravia(device)
+              : await connectAdb(device);
     return sendJson(res, 200, result);
   }
 
@@ -285,6 +296,13 @@ async function handleApi(req, res, pathname) {
     if (device.type === 'adb') {
       const result = await sendAdbKey(device, 'power');
       return sendJson(res, 200, result);
+    }
+    if (device.type === 'bravia') {
+      try {
+        return sendJson(res, 200, await wakeBravia(device));
+      } catch {
+        // Fall back to Wake-on-LAN if TV HTTP is asleep
+      }
     }
     let mac = device.mac;
     if (!mac) {
@@ -333,7 +351,9 @@ async function handleApi(req, res, pathname) {
           ? await sendRokuKey(device, action)
           : device.type === 'samsung'
             ? await sendSamsungKey(device, action, saveClientKey)
-            : await sendAdbKey(device, action);
+            : device.type === 'bravia'
+              ? await sendBraviaKey(device, action)
+              : await sendAdbKey(device, action);
     return sendJson(res, 200, result);
   }
 
@@ -389,6 +409,9 @@ async function handleApi(req, res, pathname) {
     if (device.type === 'samsung') {
       return sendJson(res, 200, await launchSamsungApp(device, appDef, override, saveClientKey));
     }
+    if (device.type === 'bravia') {
+      return sendJson(res, 200, await launchBraviaApp(device, appDef, override));
+    }
 
     const result = await launchAdbApp(device, appDef, override);
     return sendJson(res, 200, result);
@@ -411,7 +434,9 @@ async function handleApi(req, res, pathname) {
           ? await sendRokuText(device, text, Boolean(submit))
           : device.type === 'samsung'
             ? await sendSamsungText(device, text, Boolean(submit), saveClientKey)
-            : await sendAdbText(device, text, Boolean(submit));
+            : device.type === 'bravia'
+              ? await sendBraviaText(device, text, Boolean(submit))
+              : await sendAdbText(device, text, Boolean(submit));
     return sendJson(res, 200, result);
   }
 
@@ -432,7 +457,9 @@ async function handleApi(req, res, pathname) {
           ? await listRokuApps(device)
           : device.type === 'samsung'
             ? APPS.map((a) => ({ id: a.id, title: a.name }))
-            : (await listAdbPackages(device, true)).map((pkg) => ({ id: pkg, title: pkg }));
+            : device.type === 'bravia'
+              ? await listBraviaApps(device, true)
+              : (await listAdbPackages(device, true)).map((pkg) => ({ id: pkg, title: pkg }));
     return sendJson(res, 200, { apps });
   }
 

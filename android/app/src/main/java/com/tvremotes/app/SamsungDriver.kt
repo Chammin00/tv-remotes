@@ -109,7 +109,17 @@ private class SamsungSession(
         "HDMI_1" to "KEY_HDMI1",
         "HDMI_2" to "KEY_HDMI2",
         "HDMI_3" to "KEY_HDMI3",
-        "HDMI_4" to "KEY_HDMI4"
+        "HDMI_4" to "KEY_HDMI4",
+        "num_0" to "KEY_0",
+        "num_1" to "KEY_1",
+        "num_2" to "KEY_2",
+        "num_3" to "KEY_3",
+        "num_4" to "KEY_4",
+        "num_5" to "KEY_5",
+        "num_6" to "KEY_6",
+        "num_7" to "KEY_7",
+        "num_8" to "KEY_8",
+        "num_9" to "KEY_9"
     )
 
     private val appIds = mapOf(

@@ -394,34 +394,47 @@ select:focus-visible {
 /* Apple Control Center Touchpad Surface */
 .pad-surface {
   position: relative;
-  height: 224px;
+  height: 248px;
   border-radius: var(--radius-xl);
   background-color: var(--surface);
   border: 1px solid var(--border);
   overflow: hidden;
   user-select: none;
   touch-action: none;
+  display: flex;
+  flex-direction: column;
 }
 
-.pad-mode-toggle {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 2;
-  min-height: 32px;
-  min-width: 56px;
+.pad-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 10px 4px;
+  flex-shrink: 0;
+}
+
+.pad-mode-btn {
+  min-height: 30px;
+  min-width: 58px;
   padding: 0 12px;
   border-radius: var(--radius-pill);
-  background-color: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
+  background-color: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
   font-size: 0.74rem;
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.pad-mode-btn.active {
+  background-color: var(--surface-raised);
+  border-color: var(--border-strong);
+  color: var(--text);
 }
 
 .touchpad-zone {
+  flex: 1;
   width: 100%;
-  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -453,17 +466,49 @@ select:focus-visible {
 }
 
 .dpad-zone {
-  width: 196px;
-  height: 196px;
-  margin: 14px auto 0;
+  width: 186px;
+  height: 186px;
+  margin: 4px auto 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
   gap: 8px;
 }
 
-.dpad-zone[hidden] {
-  display: none;
+.numpad-zone {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px 12px 12px;
+}
+
+.num-key {
+  min-height: 40px;
+  min-width: 0;
+  border-radius: 12px;
+  background-color: var(--surface-raised);
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 0;
+}
+
+.num-key-sub {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.num-key-ok {
+  background-color: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+  font-size: 0.84rem;
+}
+
+.num-key-ok:hover:not(:disabled) {
+  background-color: #ffffff;
+  border-color: #ffffff;
 }
 
 .dpad-btn {

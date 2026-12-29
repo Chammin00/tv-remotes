@@ -24,7 +24,17 @@ const KEY_MAP = {
   HDMI_1: 'InputHDMI1',
   HDMI_2: 'InputHDMI2',
   HDMI_3: 'InputHDMI3',
-  HDMI_4: 'InputHDMI4'
+  HDMI_4: 'InputHDMI4',
+  num_0: 'Lit_0',
+  num_1: 'Lit_1',
+  num_2: 'Lit_2',
+  num_3: 'Lit_3',
+  num_4: 'Lit_4',
+  num_5: 'Lit_5',
+  num_6: 'Lit_6',
+  num_7: 'Lit_7',
+  num_8: 'Lit_8',
+  num_9: 'Lit_9'
 };
 
 const ROKU_DEFAULT_IDS = {

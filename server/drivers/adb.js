@@ -27,7 +27,17 @@ const KEY_MAP = {
   HDMI_1: 'KEYCODE_TV_INPUT_HDMI_1',
   HDMI_2: 'KEYCODE_TV_INPUT_HDMI_2',
   HDMI_3: 'KEYCODE_TV_INPUT_HDMI_3',
-  HDMI_4: 'KEYCODE_TV_INPUT_HDMI_4'
+  HDMI_4: 'KEYCODE_TV_INPUT_HDMI_4',
+  num_0: 'KEYCODE_0',
+  num_1: 'KEYCODE_1',
+  num_2: 'KEYCODE_2',
+  num_3: 'KEYCODE_3',
+  num_4: 'KEYCODE_4',
+  num_5: 'KEYCODE_5',
+  num_6: 'KEYCODE_6',
+  num_7: 'KEYCODE_7',
+  num_8: 'KEYCODE_8',
+  num_9: 'KEYCODE_9'
 };
 
 const installedPackageCache = new Map();
